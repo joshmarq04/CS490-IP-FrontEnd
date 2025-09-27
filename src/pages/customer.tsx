@@ -1,24 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Customer() {
-  const mockCustomers = [
-    { id: 1, firstName: "Josh", lastName: "Marquez", email: "josh@example.com" },
-    { id: 2, firstName: "Ismail", lastName: "Shaikh", email: "ismail@example.com" },
-    { id: 3, firstName: "Alex", lastName: "Johnson", email: "alex@example.com" },
-    { id: 4, firstName: "Sarah", lastName: "Lee", email: "sarah@example.com" },
-    { id: 5, firstName: "Maya", lastName: "Patel", email: "maya@example.com" },
-    { id: 6, firstName: "John", lastName: "Doe", email: "john@example.com" },
-    { id: 7, firstName: "Emily", lastName: "Smith", email: "emily@example.com" },
-    { id: 8, firstName: "Chris", lastName: "Nguyen", email: "chris@example.com" },
-    { id: 9, firstName: "Nina", lastName: "Brown", email: "nina@example.com" },
-    { id: 10, firstName: "Omar", lastName: "Hassan", email: "omar@example.com" },
-  ];
-
+  const [customers, setCustomers] = useState<any[]>([]);
   const [page, setPage] = useState(1);
-  const pageSize = 5;
 
-  const startIndex = (page - 1) * pageSize;
-  const currentPageCustomers = mockCustomers.slice(startIndex, startIndex + pageSize);
+  useEffect(() => {
+    fetch(`http://localhost:5000/api/customers?page=${page}`)
+      .then(res => res.json())
+      .then(data => setCustomers(data))
+      .catch(err => console.error("Error fetching customers:", err));
+  }, [page]);
 
   return (
     <div>
@@ -31,10 +22,10 @@ export default function Customer() {
           </tr>
         </thead>
         <tbody>
-          {currentPageCustomers.map(c => (
-            <tr key={c.id}>
-              <td>{c.id}</td>
-              <td>{c.firstName} {c.lastName}</td>
+          {customers.map(c => (
+            <tr key={c.customer_id}>
+              <td>{c.customer_id}</td>
+              <td>{c.first_name} {c.last_name}</td>
               <td>{c.email}</td>
             </tr>
           ))}
@@ -46,10 +37,7 @@ export default function Customer() {
           Prev
         </button>
         <span style={{ margin: "0 10px" }}>Page {page}</span>
-        <button
-          onClick={() => setPage(page + 1)}
-          disabled={startIndex + pageSize >= mockCustomers.length}
-        >
+        <button onClick={() => setPage(page + 1)}>
           Next
         </button>
       </div>
