@@ -4,6 +4,7 @@ export default function Customer() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [editingCustomer, setEditingCustomer] = useState<any | null>(null);
 
   useEffect(() => {
     fetch(`http://localhost:5000/api/customers?page=${page}&search=${search}`)
@@ -59,7 +60,7 @@ export default function Customer() {
         <table border={1} cellPadding={8} style={{ marginTop: "10px" }}>
             <thead>
                 <tr>
-                    <th>ID</th><th>Name</th><th>Email</th>
+                    <th>ID</th><th>Name</th><th>Email</th><th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -68,10 +69,47 @@ export default function Customer() {
                         <td>{c.customer_id}</td>
                         <td>{c.first_name} {c.last_name}</td>
                         <td>{c.email}</td>
+                        <td>
+                            <button onClick={() => setEditingCustomer(c)}>Edit</button>
+                        </td>
                     </tr>
                 ))}
             </tbody>
         </table>
+
+        {editingCustomer && (
+            <section style={{ marginTop: "20px" }}>
+            <h2>Edit Customer</h2>
+            <form
+                onSubmit={async e => {
+                    e.preventDefault();
+
+                    const firstName = (e.currentTarget.elements.namedItem("firstName") as HTMLInputElement).value;
+                    const lastName = (e.currentTarget.elements.namedItem("lastName") as HTMLInputElement).value;
+                    const email = (e.currentTarget.elements.namedItem("email") as HTMLInputElement).value;
+
+                    await fetch(`http://localhost:5000/api/customers/${editingCustomer.customer_id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ first_name: firstName, last_name: lastName, email }),
+                    });
+
+                     // Reset after saving
+                    setEditingCustomer(null);
+                    setPage(1);
+                    setSearch("");
+                }}
+                style={{ display: "flex", gap: "10px", marginTop: "10px" }}
+            >
+            <input type="text" name="firstName" defaultValue={editingCustomer.first_name} required />
+            <input type="text" name="lastName" defaultValue={editingCustomer.last_name} required />
+            <input type="email" name="email" defaultValue={editingCustomer.email} required />
+            <button type="submit">Save</button>
+            <button type="button" onClick={() => setEditingCustomer(null)}>Cancel</button>
+        </form>
+    </section>
+)}
+
 
       <div style={{ marginTop: "10px" }}>
         <button onClick={() => setPage(page - 1)} disabled={page === 1}>
