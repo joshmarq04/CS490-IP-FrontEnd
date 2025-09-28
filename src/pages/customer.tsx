@@ -71,6 +71,22 @@ export default function Customer() {
                         <td>{c.email}</td>
                         <td>
                             <button onClick={() => setEditingCustomer(c)}>Edit</button>
+                            <button
+                                style={{ marginLeft: "10px" }}
+                                onClick={async () => {
+                                    if (!window.confirm(`Delete customer ${c.first_name} ${c.last_name}?`)) return;
+
+                                    await fetch(`http://localhost:5000/api/customers/${c.customer_id}`, {
+                                        method: "DELETE",
+                                    });
+
+                                    // Refresh list after deletion and reset search bar
+                                    setPage(1);
+                                    setSearch("");
+                                }}
+                            >
+                                Delete
+                            </button>
                         </td>
                     </tr>
                 ))}
