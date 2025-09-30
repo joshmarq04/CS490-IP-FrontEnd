@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "../blockbuster.css";
 
 export default function Home() {
     const [topFilms, setTopFilms] = useState<any[]>([]);
@@ -17,13 +19,18 @@ export default function Home() {
     }, []);
 
     return (
-        <div style={{ padding: "20px" }}>
-        <h1>Welcome to the Video Store</h1>
+        <div className="page-container">
+            <nav className="navbar">
+                <Link to="/">Home</Link>
+                <Link to="/customers">Customers</Link>
+                <Link to="/films">Films</Link>
+            </nav>
 
+            <h1>Video Rental Store</h1>
         
-        <section style={{ marginTop: "20px" }}>
+        <div className="card">
             <h2>Top 5 Rented Films of All Time</h2>
-            <table border={1} cellPadding={8} style={{ marginTop: "10px", width: "100%" }}>
+            <table>
                 <thead>
                     <tr>
                         <th>Rank</th>
@@ -41,11 +48,11 @@ export default function Home() {
                     ))}
                 </tbody>
             </table>
-        </section>
+        </div>
 
-        <section style={{ marginTop: "40px" }}>
+        <div className="card">
             <h2>Top 5 Actors in the Store</h2>
-            <table border={1} cellPadding={8} style={{ marginTop: "10px", width: "100%" }}>
+            <table>
                 <thead>
                     <tr>
                         <th>Rank</th>
@@ -63,7 +70,7 @@ export default function Home() {
                     ))}
                 </tbody>
             </table>
-        </section>
+        </div>
     </div>
     );
 }

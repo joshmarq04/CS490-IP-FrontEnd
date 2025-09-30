@@ -6,12 +6,6 @@ import Films from "./pages/films";
 function App() {
   return (
     <Router>
-      <nav style={{ marginBottom: "20px" }}>
-        <Link to="/">Home</Link> |{" "}
-        <Link to="/customers">Customers</Link> |{" "}
-        <Link to="/films">Films</Link>
-      </nav>
-
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/customers" element={<Customer />} />

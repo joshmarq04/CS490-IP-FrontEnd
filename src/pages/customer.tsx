@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom"; 
+import "../blockbuster.css";
 
 export default function Customer() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [editingCustomer, setEditingCustomer] = useState<any | null>(null);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     fetch(`http://localhost:5000/api/customers?page=${page}&search=${search}`)
@@ -14,27 +17,42 @@ export default function Customer() {
   }, [page, search]);
 
   return (
-    <div>
+    <div className="page-container">
+        <nav className="navbar">
+            <Link to="/">Home</Link>
+            <Link to="/customers">Customers</Link>
+            <Link to="/films">Films</Link>
+        </nav>
+
         <h1>Customers</h1>
 
         {/* Add Customer Form */}
-            <h2>Add New Customer</h2>
+        <div className="card-row">
+        <div className="card-small">
+            <h2>Add Customer</h2>
             <form
                 onSubmit={async e => {
                     e.preventDefault();
+
+                    const form = e.currentTarget;
                     const firstName = (e.currentTarget.elements.namedItem("firstName") as HTMLInputElement).value;
                     const lastName = (e.currentTarget.elements.namedItem("lastName") as HTMLInputElement).value;
                     const email = (e.currentTarget.elements.namedItem("email") as HTMLInputElement).value;
 
-                    await fetch("http://localhost:5000/api/customers", {
+                    const response = await fetch("http://localhost:5000/api/customers", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ first_name: firstName, last_name: lastName, email }),
                     });
 
-                    // Refresh list after adding
-                    setPage(1);
-                    setSearch(""); // clear search
+                    if (response.ok) {
+                        setMessage("Customer added successfully!");
+                        form.reset();
+                        setPage(1);
+                        setSearch("");
+                    } else {
+                        setMessage("Failed to add customer.");
+                    }
                 }}
                 >
                 <input type="text" name="firstName" placeholder="First Name" required />
@@ -42,11 +60,15 @@ export default function Customer() {
                 <input type="email" name="email" placeholder="Email" required />
                 <button type="submit">Add Customer</button>
             </form>
-
+            {message && <p style={{ color: "#ffcc00", marginTop: "10px" }}>{message}</p>}
+        </div>
 
         {/* Search bar */}
+        <div className="card-small">
+        <h2>Search for Customer</h2>
         <input
             type="text"
+            className="search-input"
             placeholder="Search by ID, first or last name"
             value={search}
             onChange={e => {
@@ -54,10 +76,11 @@ export default function Customer() {
                 setPage(1);                 // reset to first page on new search
             }}
         />
+        </div>
+        </div>
 
-        <button onClick={() => setPage(1)}>Search</button>
-
-        <table border={1} cellPadding={8} style={{ marginTop: "10px" }}>
+        <div className="card">
+        <table>
             <thead>
                 <tr>
                     <th>ID</th><th>Name</th><th>Email</th><th>Actions</th>
@@ -92,9 +115,10 @@ export default function Customer() {
                 ))}
             </tbody>
         </table>
+        </div>
 
         {editingCustomer && (
-            <section style={{ marginTop: "20px" }}>
+            <div className="card">
             <h2>Edit Customer</h2>
             <form
                 onSubmit={async e => {
@@ -123,15 +147,15 @@ export default function Customer() {
             <button type="submit">Save</button>
             <button type="button" onClick={() => setEditingCustomer(null)}>Cancel</button>
         </form>
-    </section>
+    </div>
 )}
 
 
-      <div style={{ marginTop: "10px" }}>
+      <div className="pagination">
         <button onClick={() => setPage(page - 1)} disabled={page === 1}>
           Prev
         </button>
-        <span style={{ margin: "0 10px" }}>Page {page}</span>
+        <span>Page {page}</span>
         <button onClick={() => setPage(page + 1)}>
           Next
         </button>
