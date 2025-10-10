@@ -5,6 +5,8 @@ import "../blockbuster.css";
 export default function Home() {
     const [topFilms, setTopFilms] = useState<any[]>([]);
     const [topActors, setTopActors] = useState<any[]>([]);
+    const [selectedFilm, setSelectedFilm] = useState<any | null>(null);
+    const [filmDetails, setFilmDetails] = useState<any | null>(null);
 
     useEffect(() => {
         fetch("http://localhost:5000/api/top-films")
@@ -40,7 +42,16 @@ export default function Home() {
                 </thead>
                 <tbody>
                     {topFilms.map((film, index) => (
-                        <tr key={film.film_id}>
+                        <tr 
+                            key={film.film_id}
+                            style={{ cursor: "pointer" }}
+                            onClick={async () => {
+                                setSelectedFilm(film);
+                                const res = await fetch(`http://localhost:5000/api/film/${film.film_id}`);
+                                const data = await res.json();
+                                setFilmDetails(data);
+                            }}
+                        >
                             <td>{index + 1}</td>
                             <td>{film.title}</td>
                             <td>{film.rental_count}</td>
@@ -49,6 +60,19 @@ export default function Home() {
                 </tbody>
             </table>
         </div>
+
+        {/* Film Details Card */}
+        {filmDetails && (
+            <div className="card" style={{ marginTop: "20px", backgroundColor: "#003366" }}>
+                <h2>{filmDetails.title}</h2>
+                <p><strong>Description:</strong> {filmDetails.description}</p>
+                <p><strong>Release Year:</strong> {filmDetails.release_year}</p>
+                <p><strong>Language:</strong> {filmDetails.language}</p>
+                <p><strong>Rating:</strong> {filmDetails.rating}</p>
+                <p><strong>Length:</strong> {filmDetails.length} min</p>
+                <button onClick={() => setFilmDetails(null)}>Close</button>
+            </div>
+        )}
 
         <div className="card">
             <h2>Top 5 Actors in the Store</h2>
