@@ -7,6 +7,9 @@ export default function Home() {
     const [topActors, setTopActors] = useState<any[]>([]);
     const [selectedFilm, setSelectedFilm] = useState<any | null>(null);
     const [filmDetails, setFilmDetails] = useState<any | null>(null);
+    const [selectedActor, setSelectedActor] = useState<any | null>(null);
+    const [actorDetails, setActorDetails] = useState<any | null>(null);
+
 
     useEffect(() => {
         fetch("http://localhost:5000/api/top-films")
@@ -86,14 +89,51 @@ export default function Home() {
                 </thead>
                 <tbody>
                     {topActors.map((actor, index) => (
-                        <tr key={actor.actor_id}>
+                        <tr
+                            key={actor.actor_id}
+                            style={{ cursor: "pointer"}}
+                            onClick={async () => {
+                                setSelectedActor(actor);
+                                const res = await fetch(`http://localhost:5000/api/actor/${actor.actor_id}`);
+                                const data = await res.json();
+                                setActorDetails(data);
+                            }}
+                        >
                             <td>{index + 1}</td>
-                            <td>{actor.actor_name}</td>
+                            <td style={{ color: "#ffcc00", textDecoration: "underline" }}>{actor.actor_name}</td>
                             <td>{actor.rental_count}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
+
+            {/* Actor Details Card */}
+            {actorDetails && (
+                <div className="card" style={{ marginTop: "20px", backgroundColor: "#003366" }}>
+                    <h2>{actorDetails.actor_name}</h2>
+                    <p><strong>Actor ID:</strong> {actorDetails.actor_id}</p>
+                    <p><strong>Last Updated:</strong> {actorDetails.last_update}</p>
+
+                    <h3>{actorDetails.actor_name}'s Top 5 Rented Films</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Film Title</th>
+                                <th>Total Rentals</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {actorDetails.top_films.map((film: any) => (
+                                <tr key={film.film_id}>
+                                    <td>{film.title}</td>
+                                    <td>{film.rental_count}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <button onClick={() => setActorDetails(null)}>Close</button>
+                </div>
+            )}
         </div>
     </div>
     );
