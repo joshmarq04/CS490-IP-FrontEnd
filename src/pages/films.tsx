@@ -84,6 +84,7 @@ export default function Films() {
                 <th>Year</th>
                 <th>Rating</th>
                 <th>Details</th>
+                <th>Rent</th>
               </tr>
             </thead>
             <tbody>
@@ -94,6 +95,36 @@ export default function Films() {
                   <td>{f.rating || "—"}</td>
                   <td>
                     <button onClick={() => openDetails(f.film_id)}>View</button>
+                  </td>
+                  <td>
+                    <button
+                      onClick={async () => {
+                        const input = window.prompt("Enter Customer ID to rent this film to:");
+                        if (!input) return;
+                        const customerId = parseInt(input, 10);
+
+                        if (Number.isNaN(customerId)) {
+                          alert("Please enter a valid numeric Customer ID.");
+                          return;
+                        }
+
+                        const res = await fetch("http://localhost:5000/api/rent", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ film_id: f.film_id, customer_id: customerId }),
+                        });
+                        
+                        if (res.ok) {
+                          const data = await res.json();
+                          alert(`Success! Rental #${data.rental_id} created for customer ${customerId}.`);
+                        } else {
+                          const err = await res.json().catch(() => ({}));
+                          alert(err.error || "Failed to create rental.");
+                        }
+                      }}
+                    >
+                      Rent
+                    </button>
                   </td>
                 </tr>
               ))}
