@@ -8,6 +8,10 @@ export default function Customer() {
   const [search, setSearch] = useState("");
   const [editingCustomer, setEditingCustomer] = useState<any | null>(null);
   const [message, setMessage] = useState("");
+  const [customerDetails, setCustomerDetails] = useState<any[]>([]);
+  const [detailsForCustomer, setDetailsForCustomer] = useState<number | null>(null);
+  const [statusMsg, setStatusMsg] = useState("");
+
 
   useEffect(() => {
     fetch(`http://localhost:5000/api/customers?page=${page}&search=${search}`)
@@ -110,12 +114,99 @@ export default function Customer() {
                             >
                                 Delete
                             </button>
+                            <button
+                                style={{ marginLeft: "10px" }}
+                                onClick={async () => {
+                                    const res = await fetch(`http://localhost:5000/api/customers/${c.customer_id}/details`);
+                                    const data = await res.json();
+                                    setCustomerDetails(data);
+                                    setDetailsForCustomer(c.customer_id);
+                                    setStatusMsg("");
+                                }}
+                            >
+                                View Details
+                            </button>
                         </td>
                     </tr>
                 ))}
             </tbody>
         </table>
         </div>
+
+        {customerDetails.length > 0 && detailsForCustomer !== null && (
+            <div className="card">
+                <h2>
+                    Rental History — Customer #{detailsForCustomer}{" "}
+                    ({customerDetails[0]?.first_name} {customerDetails[0]?.last_name})
+                </h2>
+
+                {statusMsg && <p style={{ color: "#ffcc00" }}>{statusMsg}</p>}
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rental ID</th>
+                            <th>Film</th>
+                            <th>Rented On</th>
+                            <th>Returned On</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {customerDetails.map((r) => (
+                            <tr key={r.rental_id || Math.random()}>
+                                <td>{r.rental_id || "—"}</td>
+                                <td>{r.film_title || "—"}</td>
+                                <td>{r.rental_date ? new Date(r.rental_date).toLocaleDateString() : "—"}</td>
+                                <td>{r.return_date ? new Date(r.return_date).toLocaleDateString() : "Not returned"}</td>
+                                <td>
+                                    {!r.return_date && r.rental_id ? (
+                                        <button
+                                            onClick={async () => {
+                                                const res = await fetch("http://localhost:5000/api/return", {
+                                                    method: "POST",
+                                                    headers: { "Content-Type": "application/json" },
+                                                    body: JSON.stringify({ rental_id: r.rental_id }),
+                                                });
+                                                if (res.ok) {
+                                                    setStatusMsg("✅ Rental marked as returned.");
+                                                    // refresh the details view
+                                                    const refresh = await fetch(
+                                                        `http://localhost:5000/api/customers/${detailsForCustomer}/details`
+                                                    );
+                                                    const data = await refresh.json();
+                                                    setCustomerDetails(data);
+                                                } else {
+                                                    const err = await res.json().catch(() => ({}));
+                                                    setStatusMsg(err.error || "❌ Failed to mark as returned.");
+                                                }
+                                            }}
+                                        >
+                                            Mark Returned
+                                        </button>
+                                    ) : (
+                                    "—"
+                                     )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                <div className="pagination">
+                    <button
+                        onClick={() => {
+                            setCustomerDetails([]);
+                            setDetailsForCustomer(null);
+                            setStatusMsg("");
+                        }}
+                    >
+                        Close
+                    </button>
+                </div>
+            </div>
+        )}
+
 
         {editingCustomer && (
             <div className="card">
