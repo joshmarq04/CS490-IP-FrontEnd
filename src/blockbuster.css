@@ -1,69 +1,71 @@
+:root {
+  --brand-blue: #003366;
+  --brand-blue-2: #0f3a63;
+  --brand-yellow: #ffcc00;
+}
 
+[data-bs-theme="dark"] {
+  /* Body & text */
+  --bs-body-bg: #0a2540;     /* page background */
+  --bs-body-color: #ffffff;  /* base text */
+  --bs-heading-color: #ffffff;
+
+  /* Brand mapping to Bootstrap tokens */
+  --bs-primary: var(--brand-blue);
+  --bs-warning: var(--brand-yellow);
+  --bs-link-color: var(--brand-yellow);
+  --bs-link-hover-color: #ffd84d;
+
+  /* Cards & borders */
+  --bs-card-bg: var(--brand-blue-2);
+  --bs-card-border-color: rgba(255, 255, 255, 0.12);
+  --bs-border-color: rgba(255, 255, 255, 0.12);
+
+  /* Tables */
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.04);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.06);
+
+  /* Inputs */
+  --bs-input-bg: rgba(255, 255, 255, 0.06);
+  --bs-input-border-color: rgba(255, 255, 255, 0.18);
+  --bs-input-color: #ffffff;
+}
+
+/* Base page styles */
 body {
   font-family: Arial, Helvetica, sans-serif;
-  background-color: #001f3f;
-  color: #fff;
   margin: 0;
-  padding: 0;
   min-height: 100vh;
 }
 
 .page-container {
   padding: 20px;
-  max-width: 1400px; 
-  margin: 0 auto;     
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-
-/* Navbar */
-.navbar {
-  background-color: #ffcc00;
-  padding: 12px 0;
-  text-align: center;
-  margin-bottom: 20px;
-  width: 100%;
-  border-radius: 0;
+/* === Navbar === */
+.navbar.navbar-dark.bg-dark {
+  background-color: var(--brand-blue) !important;
 }
 
-.navbar a {
-  color: #001f3f;
-  font-weight: bold;
-  margin: 0 20px;
-  text-decoration: none;
-  font-size: 16px;
-}
-
-.navbar a:hover {
-  text-decoration: underline;
-}
-
-/* Headings */
+/* === Headings === */
 h1, h2 {
-  color: #ffcc00;
+  color: var(--brand-yellow);
   text-align: center;
   text-transform: uppercase;
   margin: 20px 0;
 }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.3rem; }
 
-h1 {
-  font-size: 2rem;
-}
-
-h2 {
-  font-size: 1.3rem;
-}
-
-/* Card Containers */
+/* === Cards === */
 .card {
-  background-color: #002b5c;
-  padding: 20px;
-  margin: 20px auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  max-width: 1400px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
 }
-
-.card p {
+.card .card-body p {
   margin: 5px 0;
   font-size: 15px;
 }
@@ -74,14 +76,49 @@ h2 {
   gap: 20px;
   margin-bottom: 20px;
 }
-
 .card-small {
-  background-color: #002b5c;
+  background-color: var(--brand-blue-2);
   padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   width: 400px;
-  text-align: left;   
+  text-align: left;
+}
+
+/* === Tables === */
+.table-dark {
+  --bs-table-bg: var(--brand-blue-2);
+  --bs-table-color: #fff;
+  --bs-table-border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* === Buttons === */
+button:not(.btn) {
+  background-color: var(--brand-yellow);
+  color: #1a1a1a;
+  border: none;
+  padding: 8px 12px;
+  margin: 2px;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 6px;
+}
+button:not(.btn):hover {
+  filter: brightness(1.05);
+}
+
+/* === Inputs === */
+input:not(.form-control),
+select:not(.form-select),
+textarea:not(.form-control) {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 5px 0 10px 0;
+  box-sizing: border-box;
 }
 
 .search-input {
@@ -90,57 +127,8 @@ h2 {
   margin-bottom: 10px;
 }
 
-/* Tables */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-  background-color: #002b5c; 
-  color: #fff;
-}
-
-th {
-  background-color: #ffcc00;
-  color: #000;
-  padding: 10px;
-  text-align: center;
-}
-
-td {
-  padding: 10px;
-  border-bottom: 1px solid #444;
-  text-align: center;
-}
-
-tr:nth-child(even) {
-  background-color: #003366;
-}
-
-/* Buttons */
-button {
-  background-color: #ffcc00;
-  border: none;
-  padding: 8px 12px;
-  margin: 2px;
-  cursor: pointer;
-  font-weight: bold;
-  border-radius: 4px;
-}
-
-button:hover {
-  background-color: #e6b800;
-}
-
-/* Inputs */
-input {
-  padding: 8px;
-  margin: 5px 10px 10px 0;
-  border-radius: 4px;
-  border: none;
-}
-
-/* Pagination */
-.pagination {
+/* === Pagination === */
+.pagination:not(.justify-content-center) {
   margin-top: 15px;
   display: flex;
   justify-content: center;
